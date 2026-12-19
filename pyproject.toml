@@ -1,0 +1,22 @@
+[project]
+name = "rent-conviction-dashboard"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Suri Reddy", email = "4surajreddy4@gmail.com" }
+]
+requires-python = ">=3.9"
+dependencies = [
+    "pandas>=2.3.3",
+    "python-dotenv>=1.2.1",
+    "requests>=2.32.5",
+    "streamlit>=1.50.0",
+]
+
+[project.scripts]
+rent-conviction-dashboard = "rent_conviction_dashboard:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
