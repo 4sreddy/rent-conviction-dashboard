@@ -1,4 +1,24 @@
 metro,cbsa_code,previous_code,effective,counties_added,counties_removed
+"Atlanta, GA",12060,,2014-01,"Morgan, GA",
+"Charlotte, NC",16740,,2014-01,"Chester, SC; Iredell, NC; Lancaster, SC; Lincoln, NC; Rowan, NC","Anson, NC"
+"Cincinnati, OH",17140,,2014-01,"Union, IN","Franklin, IN"
+"Columbus, OH",18140,,2014-01,"Hocking, OH; Perry, OH",
+"Dallas, TX",19100,,2014-01,"Hood, TX; Somervell, TX","Delta, TX"
+"Houston, TX",26420,,2014-01,,"San Jacinto, TX"
+"Indianapolis, IN",26900,,2014-01,"Madison, IN",
+"Kansas City, MO",28140,,2014-01,,"Franklin, KS"
+"Los Angeles, CA",31080,31100,2014-01,,
+"Louisville, KY",31140,,2014-01,"Scott, IN","Meade, KY; Nelson, KY"
+"Memphis, TN",32820,,2014-01,"Benton, MS",
+"Minneapolis, MN",33460,,2014-01,"Le Sueur, MN; Mille Lacs, MN; Sibley, MN",
+"Nashville, TN",34980,,2014-01,"Maury, TN",
+"New Orleans, LA",35380,,2014-01,"St. James, LA",
+"New York, NY",35620,,2014-01,"Dutchess, NY; Orange, NY",
+"Richmond, VA",40060,,2014-01,,"Cumberland, VA; King and Queen, VA; Louisa, VA"
+"Salt Lake City, UT",41620,,2014-01,,"Summit, UT"
+"St. Louis, MO",41180,,2014-01,,"Washington, MO"
+"Virginia Beach, VA",47260,,2014-01,"Gates, NC","Surry, VA"
+"Washington, DC",47900,,2014-01,"Culpeper, VA; Rappahannock, VA",
 "Birmingham, AL",13820,,2019-01,,"Walker, AL"
 "Charlotte, NC",16740,,2019-01,"Anson, NC",
 "Cincinnati, OH",17140,,2019-01,"Franklin, IN",

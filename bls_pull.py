@@ -21,7 +21,7 @@ CENSUS_URL = (
     "https://www2.census.gov/programs-surveys/metro-micro/geographies/"
     "reference-files/2023/delineation-files/list1_2023.xlsx"
 )
-START_YEAR = 2015
+START_YEAR = 2008
 # API v2 allows 50 series and 20 years per request, and 500 requests per day.
 MAX_SERIES_PER_REQUEST = 50
 

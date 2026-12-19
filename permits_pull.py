@@ -17,7 +17,7 @@ CACHE_DIR = PROJECT_ROOT / "data" / "permits_raw"
 OUTPUT_PATH = PROJECT_ROOT / "data" / "permits_long.csv"
 
 BASE_URL = "https://www2.census.gov/econ/bps/"
-START_MONTH = "2015-01"
+START_MONTH = "2008-01"
 # Permits are normally published within two months. A longer gap suggests that
 # Census has moved the files, so stop instead of silently using old data.
 MAX_MONTHS_BEHIND = 4
@@ -239,7 +239,7 @@ def main():
     changes["effective"] = pd.PeriodIndex(changes["effective"], freq="M")
     jobs = pd.read_csv(JOBS_PATH, dtype={"cbsa_code": str})
 
-    print("Loading permit files (the first run downloads about 280)...")
+    print("Loading permit files (the first run downloads about 450)...")
     try:
         permits, problems = match_metros(download_permits(), crosswalk, changes)
     except DataError as exc:

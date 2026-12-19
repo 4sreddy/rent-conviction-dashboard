@@ -41,7 +41,7 @@ Quirks:
 Total nonfarm jobs by metro, from the BLS State and Metro Area Employment survey. All 50 metros use seasonally adjusted series.
 
 - **Get it:** put `BLS_API_KEY` in `.env` ([request a free key](https://data.bls.gov/registrationEngine/)), then run `uv run python bls_pull.py`. It needs `data/zori_long.csv`, so run `zillow_pull.py` first.
-- **Output:** `data/bls_jobs_long.csv`, one row per metro per month from January 2015.
+- **Output:** `data/bls_jobs_long.csv`, one row per metro per month from January 2008.
 - **Units:** `jobs_thousands` is in thousands (`4389.4` means 4,389,400 jobs). `yoy_pct` is a percentage.
 - **Dates:** month start, like FRED.
 - **Crosswalk:** `reference/metro_crosswalk.csv` maps Zillow metro names to the CBSA codes BLS uses. The script builds it only if it is missing, so manual fixes are kept.
@@ -57,7 +57,7 @@ Quirks:
 New housing units authorized each month, by metro, from the [Building Permits Survey](https://www.census.gov/construction/bps/). We focus on buildings with 5+ units (multifamily) and also keep total units.
 
 - **Get it:** run `uv run python permits_pull.py` (no key needed). It needs `data/bls_jobs_long.csv`, so run `bls_pull.py` first. Raw files are kept in `data/permits_raw/`, so later runs download only new months.
-- **Output:** `data/permits_long.csv`, one row per metro per month from January 2015.
+- **Output:** `data/permits_long.csv`, one row per metro per month from January 2008.
 - **Dates:** month start, like FRED and BLS. Permits can run a month behind jobs data.
 - **Matching:** by CBSA code from `reference/metro_crosswalk.csv`. Metros or months that don't match are reported and left out or blank, never filled.
 
@@ -72,8 +72,8 @@ New housing units authorized each month, by metro, from the [Building Permits Su
 Quirks:
 
 - **Monthly files are never revised, but year-to-date files are.** `units_5plus_12m` uses the corrected year-to-date count for the current year and first-release counts for the rest of the window. It won't equal the sum of `units_5plus`. The gap is usually small but can be large: Oklahoma City's October 2026 total is 34% lower after corrections.
-- **Cleveland's code changed from 17460 to 17410 in January 2024.** The script joins the two because `reference/cbsa_boundary_changes.csv` lists the change. Unlisted code changes are flagged.
-- **Boundaries changed in January 2019 and January 2024.** 20 of our 50 metros were affected; the same reference file lists the counties, taken from Census delineation files. Permits before a change cover the old area, while BLS jobs use the 2023 area throughout, so treat rows with `old_boundaries` = True as approximate. Windows from December 2024 on are unaffected.
+- **Two metros changed code:** Los Angeles from 31100 to 31080 in January 2014 (same counties), and Cleveland from 17460 to 17410 in January 2024. The script joins each pair because `reference/cbsa_boundary_changes.csv` lists the change. Unlisted code changes are flagged.
+- **Boundaries changed in January 2014, 2019 and 2024.** 25 of our 50 metros were affected; the same reference file lists the counties, taken from Census delineation files. Permits before a change cover the old area, while BLS jobs use the 2023 area throughout, so treat rows with `old_boundaries` = True as approximate. Windows from December 2024 on are unaffected.
 - **Monthly multifamily permits are lumpy.** One large project can dominate a month, so use the 12-month figures.
 - **Trailing columns are blank for each metro's first 11 months.**
 - **Some units are estimated.** Census fills in figures for permit offices that don't report.
@@ -85,9 +85,9 @@ Quirks:
 One row per metro per month, joining all the sources above. Use this for analysis.
 
 - **Get it:** run the four pull scripts, then `uv run python build_panel.py`. It prints row counts and any unmatched rows for each join.
-- **Output:** `data/panel.csv`, 50 metros from January 2015, keyed on `cbsa_code` and `month` (`2026-11`).
+- **Output:** `data/panel.csv`, 50 metros from January 2015, keyed on `cbsa_code` and `month` (`2026-11`). Jobs and permits before 2015 are only in their own files, because rents start in 2015.
 - **Rows:** set by the rent data. Only the United States rows are dropped, because they have no CBSA code; the US benchmark is in `data/zori_long.csv`. Other unmatched rows are kept with blanks.
-- **`permits_per_1000_jobs_lag24`** is the permits figure from 24 months earlier. It starts in December 2017. The lag is an assumption, not a tested optimum: because the figure is a 12-month total, its permits are about 29 months old on average, while large buildings take about 22 months to complete. 18 months is equally defensible (see `notebooks/02_permits_lag.ipynb`).
+- **`permits_per_1000_jobs_lag24`** is the permits figure from 24 months earlier. The lag is an assumption, not a tested optimum: because the figure is a 12-month total, its permits are about 29 months old on average, while large buildings take about 22 months to complete. 18 months is equally defensible (see `notebooks/02_permits_lag.ipynb`).
 - **Macro columns are national**, so they are the same for every metro in a month.
 - **`cpi_yoy_pct` is blank for October 2025 and October 2026**, because October 2025 CPI is missing.
 - **Drop blanks only in the columns you use.** Dropping every row with a blank also removes the latest months.
@@ -107,24 +107,24 @@ This is one month of data and doesn't show why. New housing supply is one possib
 
 **Don't read the permits link as a two-year schedule.** Since 2023 the correlation is about the same at any lag from 0 to 48 months, and permits issued *after* the rent figure still correlate at about -0.4. Much of the link reflects lasting differences between metros that build a lot and metros that don't. Past permits correlate somewhat more strongly than future ones, so a real supply effect is possible but not shown; the next section tests for one directly. Use permits to see which metros build heavily, not to predict when rents will turn (see `notebooks/02_permits_lag.ipynb`).
 
-## Finding: no clear supply effect within metros
+## Finding: supply effect within metros is unproven
 
-`notebooks/03_supply_within_metro.ipynb` compares each metro with itself: does rent growth slow after permits rise above the metro's own 5-year average? It uses metro and month fixed effects, controls for job growth, and covers rents from June 2022 to November 2026.
+`notebooks/03_supply_within_metro.ipynb` compares each metro with itself: does rent growth slow after permits rise above the metro's own normal? It uses metro and month fixed effects, controls for job growth, and covers rents from January 2016 to November 2026, with permits back to 2008.
 
 - **The link between metros looks mostly structural.** Metros that build a lot differ from those that don't in lasting ways. The rank correlation of about -0.6 should not be read as new supply slowing rents.
-- **No significant supply effect within metros** at lags of 12, 18, 24 or 30 months. The most negative estimate is at 18 months: -0.4 points of rent growth when permits are double the metro's normal (95% range -0.9 to +0.1, p = 0.10). About half of metros have a negative correlation, as expected if there were no link.
-- **Developers seem to respond to rising rents.** In a placebo test, permits issued 12 and 24 months *after* the rent figure are positively linked to it (about +1.2 and +1.1 points, using all available months back to December 2017), while past permits are near zero. When past and future permits are tested on the same months, only the 12-month result stays clear.
-- **Job growth is the stronger signal within metros.** One extra point of job growth goes with about 0.8 points more rent growth in the same month (p < 0.001). This is a correlation, not proof that jobs drive rents.
+- **The main test finds no significant supply effect** at lags of 12, 18, 24 or 30 months. It compares permits with the metro's own 5-year average. The most negative estimate is at 18 months: -0.2 points of rent growth when permits are double normal (95% range -0.7 to +0.2, p = 0.34).
+- **Other setups lean toward a modest slowing effect.** Plain permits, without the 5-year baseline, give about -0.6 to -0.7 points per doubling (p < 0.01). Comparing metros only within shorter periods gives about -0.3 to -0.5 at 12 to 18 months, but whether that is significant depends on where the periods start.
+- **Developers seem to respond to rising rents.** In a placebo test, permits issued 12 and 24 months *after* the rent figure are positively linked to it (about +1.2 points each, p < 0.001). In a simple simulation, this behavior alone explains roughly a quarter to a third of the plain-permits result.
+- **Job growth is the stronger signal within metros.** One extra point of job growth goes with about 0.7 points more rent growth in the same month (p < 0.001). This is a correlation, not proof that jobs drive rents.
 
 Limitations:
 
-- **This does not show that supply has no effect.** If developers build where rents are strong, that can hide a real slowing effect.
-- **The test is short:** about 4.5 years of rents, covering one boom and bust, because permits start in 2015 and the baseline needs 5 years.
+- **This neither proves nor rules out a supply effect.** The result depends on the setup, and many setups were tried, so some significant results are expected by chance.
+- **Rents and permits affect each other,** which can bias the estimates in either direction.
 - **Month effects remove anything that hit every metro at once,** including a nationwide slowdown from the building wave.
-- **Permits aren't completed buildings.** Some are never built, and construction times vary.
+- **Half the metros changed boundaries** during the period, and early baselines include the 2008 crash, when little was built.
+- **Permits aren't completed buildings.** Some are never built, and construction times vary. Completions by metro would allow a stronger test.
 - **Job growth was not given a placebo or lag test,** so it has had less scrutiny than supply.
-
-Permits and jobs data from before 2015, or completions by metro, would allow a stronger test.
 
 ## Joining the sources
 
