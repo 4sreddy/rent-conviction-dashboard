@@ -1,0 +1,29 @@
+metro,cbsa_code,previous_code,effective,counties_added,counties_removed
+"Birmingham, AL",13820,,2019-01,,"Walker, AL"
+"Charlotte, NC",16740,,2019-01,"Anson, NC",
+"Cincinnati, OH",17140,,2019-01,"Franklin, IN",
+"Dallas, TX",19100,,2019-01,,"Hood, TX; Somervell, TX"
+"Louisville, KY",31140,,2019-01,,"Scott, IN; Trimble, KY"
+"Memphis, TN",32820,,2019-01,,"Benton, MS"
+"Minneapolis, MN",33460,,2019-01,,"Sibley, MN"
+"Nashville, TN",34980,,2019-01,,"Hickman, TN"
+"New York, NY",35620,,2019-01,,"Dutchess, NY; Orange, NY"
+"Richmond, VA",40060,,2019-01,"King and Queen, VA","Caroline, VA"
+"Virginia Beach, VA",47260,,2019-01,"Camden, NC; Franklin city, VA; Southampton, VA",
+"Washington, DC",47900,,2019-01,"Madison, VA",
+"Atlanta, GA",12060,,2024-01,"Lumpkin, GA","Lamar, GA"
+"Birmingham, AL",13820,,2024-01,"Walker, AL",
+"Chicago, IL",16980,,2024-01,,"Kenosha, WI"
+"Cincinnati, OH",17140,,2024-01,,"Union, IN"
+"Cleveland, OH",17410,17460,2024-01,"Ashtabula, OH",
+"Hartford, CT",25540,,2024-01,"Capitol Planning Region, CT; Lower Connecticut River Valley Planning Region, CT","Hartford, CT; Middlesex, CT; Tolland, CT"
+"Houston, TX",26420,,2024-01,"San Jacinto, TX",
+"Indianapolis, IN",26900,,2024-01,"Tipton, IN","Putnam, IN"
+"Louisville, KY",31140,,2024-01,"Meade, KY; Nelson, KY",
+"Memphis, TN",32820,,2024-01,"Benton, MS",
+"Nashville, TN",34980,,2024-01,"Hickman, TN",
+"New Orleans, LA",35380,,2024-01,,"St. Tammany, LA"
+"New York, NY",35620,,2024-01,,"Pike, PA"
+"Pittsburgh, PA",38300,,2024-01,"Lawrence, PA",
+"Virginia Beach, VA",47260,,2024-01,"Surry, VA","Franklin city, VA; Southampton, VA"
+"Washington, DC",47900,,2024-01,,"Calvert, MD; Madison, VA"

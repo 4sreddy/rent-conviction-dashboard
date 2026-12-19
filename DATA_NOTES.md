@@ -52,6 +52,34 @@ Quirks:
 - **Metro boundaries changed in 2023.** The crosswalk and BLS use the July 2023 definitions. Compared with the 2020 definitions, 16 of our 50 metros gained or lost counties. For example, New Orleans lost St. Tammany Parish, and Cleveland gained Ashtabula County and a new code (17460 became 17410). We have not confirmed which definitions Zillow uses, so rent and jobs may cover slightly different areas.
 - **`yoy_pct` is blank for each metro's first 12 months**, as with ZORI.
 
+## Census building permits
+
+New housing units authorized each month, by metro, from the [Building Permits Survey](https://www.census.gov/construction/bps/). We focus on buildings with 5+ units (multifamily) and also keep total units.
+
+- **Get it:** run `uv run python permits_pull.py` (no key needed). It needs `data/bls_jobs_long.csv`, so run `bls_pull.py` first. Raw files are kept in `data/permits_raw/`, so later runs download only new months.
+- **Output:** `data/permits_long.csv`, one row per metro per month from January 2015.
+- **Dates:** month start, like FRED and BLS. Permits can run a month behind jobs data.
+- **Matching:** by CBSA code from `reference/metro_crosswalk.csv`. Metros or months that don't match are reported and left out or blank, never filled.
+
+| Column | Meaning |
+|---|---|
+| `units_5plus`, `total_units` | Units permitted that month, as first released |
+| `units_5plus_12m` | Trailing 12-month 5+ units, with corrections (see below) |
+| `units_5plus_12m_first_release` | Plain 12-month sum of `units_5plus` |
+| `permits_per_1000_jobs` | `units_5plus_12m` divided by that month's jobs, in thousands |
+| `old_boundaries` | True if the 12-month window includes months before the metro's latest boundary change |
+
+Quirks:
+
+- **Monthly files are never revised, but year-to-date files are.** `units_5plus_12m` uses the corrected year-to-date count for the current year and first-release counts for the rest of the window. It won't equal the sum of `units_5plus`. The gap is usually small but can be large: Oklahoma City's October 2026 total is 34% lower after corrections.
+- **Cleveland's code changed from 17460 to 17410 in January 2024.** The script joins the two because `reference/cbsa_boundary_changes.csv` lists the change. Unlisted code changes are flagged.
+- **Boundaries changed in January 2019 and January 2024.** 20 of our 50 metros were affected; the same reference file lists the counties, taken from Census delineation files. Permits before a change cover the old area, while BLS jobs use the 2023 area throughout, so treat rows with `old_boundaries` = True as approximate. Windows from December 2024 on are unaffected.
+- **Monthly multifamily permits are lumpy.** One large project can dominate a month, so use the 12-month figures.
+- **Trailing columns are blank for each metro's first 11 months.**
+- **Some units are estimated.** Census fills in figures for permit offices that don't report.
+
+**Reading permits as a leading indicator:** a permit comes before construction, so it signals supply that may arrive later. In 2025, US buildings with 20+ units took on average 2.6 months from permit to start and 19.1 months from start to completion, or [about 22 months in total](https://www.census.gov/construction/nrc/data/time.html). Lease-up adds more time, some permitted projects are never built, and timing varies by region.
+
 ## Finding: job growth and rent growth don't line up
 
 As of November 2026 (preliminary jobs data), comparing YoY growth across the 50 metros:
@@ -61,11 +89,11 @@ As of November 2026 (preliminary jobs data), comparing YoY growth across the 50 
 - **Buffalo is the reverse:** bottom 10 for jobs (-0.3%), top 10 for rent (+4.9%).
 - **Overall, the link is weak and slightly negative** (rank correlation about -0.3).
 
-This is one month of data and doesn't show why. New housing supply is one possible explanation to test, but none of these sources measure it.
+This is one month of data and doesn't show why. New housing supply is one possible explanation. Permits are consistent with it: metros with more 5+ unit permits per 1,000 jobs in the 12 months to October 2024 tend to have slower rent growth now (rank correlation about -0.6). That is a correlation at one point in time, not proof, and it doesn't fit every metro: Las Vegas has slow rent growth but ranked 29th for permits.
 
 ## Joining the sources
 
-FRED and BLS dates are month start and Zillow dates are month end, so joining Zillow to either on `date` matches nothing. Join on month instead (for BLS, join on `metro` and `month`):
+FRED, BLS and permit dates are month start and Zillow dates are month end, so joining Zillow to any of them on `date` matches nothing. Join on month instead (for BLS and permits, join on `metro` and `month`):
 
 ```python
 fred["month"] = pd.to_datetime(fred["date"]).dt.to_period("M")
