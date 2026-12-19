@@ -80,6 +80,20 @@ Quirks:
 
 **Reading permits as a leading indicator:** a permit comes before construction, so it signals supply that may arrive later. In 2025, US buildings with 20+ units took on average 2.6 months from permit to start and 19.1 months from start to completion, or [about 22 months in total](https://www.census.gov/construction/nrc/data/time.html). Lease-up adds more time, some permitted projects are never built, and timing varies by region.
 
+## Combined panel
+
+One row per metro per month, joining all the sources above. Use this for analysis.
+
+- **Get it:** run the four pull scripts, then `uv run python build_panel.py`. It prints row counts and any unmatched rows for each join.
+- **Output:** `data/panel.csv`, 50 metros from January 2015, keyed on `cbsa_code` and `month` (`2026-11`).
+- **Rows:** set by the rent data. Only the United States rows are dropped, because they have no CBSA code; the US benchmark is in `data/zori_long.csv`. Other unmatched rows are kept with blanks.
+- **`permits_per_1000_jobs_lag24`** is the permits figure from 24 months earlier. It starts in December 2017. The lag is an assumption, not a tested optimum: because the figure is a 12-month total, its permits are about 29 months old on average, while large buildings take about 22 months to complete. 18 months is equally defensible (see `notebooks/02_permits_lag.ipynb`).
+- **Macro columns are national**, so they are the same for every metro in a month.
+- **`cpi_yoy_pct` is blank for October 2025 and October 2026**, because October 2025 CPI is missing.
+- **Drop blanks only in the columns you use.** Dropping every row with a blank also removes the latest months.
+
+`notebooks/01_eda.ipynb` has a first look at the data, `notebooks/02_permits_lag.ipynb` tests the lag, and `notebooks/03_supply_within_metro.ipynb` tests whether supply affects a metro's own rents.
+
 ## Finding: job growth and rent growth don't line up
 
 As of November 2026 (preliminary jobs data), comparing YoY growth across the 50 metros:
@@ -89,7 +103,28 @@ As of November 2026 (preliminary jobs data), comparing YoY growth across the 50 
 - **Buffalo is the reverse:** bottom 10 for jobs (-0.3%), top 10 for rent (+4.9%).
 - **Overall, the link is weak and slightly negative** (rank correlation about -0.3).
 
-This is one month of data and doesn't show why. New housing supply is one possible explanation. Permits are consistent with it: metros with more 5+ unit permits per 1,000 jobs in the 12 months to October 2024 tend to have slower rent growth now (rank correlation about -0.6). That is a correlation at one point in time, not proof, and it doesn't fit every metro: Las Vegas has slow rent growth but ranked 29th for permits.
+This is one month of data and doesn't show why. New housing supply is one possible explanation. Permits are consistent with it: metros with more 5+ unit permits per 1,000 jobs in the 12 months to October 2024 tend to have slower rent growth now (rank correlation about -0.6). That is a correlation at one point in time, not proof, and it doesn't fit every metro: Las Vegas has slow rent growth but ranked 29th for permits. The link is also recent: it has been consistently negative only since 2023, and was near zero or positive in most earlier years (see `notebooks/01_eda.ipynb`).
+
+**Don't read the permits link as a two-year schedule.** Since 2023 the correlation is about the same at any lag from 0 to 48 months, and permits issued *after* the rent figure still correlate at about -0.4. Much of the link reflects lasting differences between metros that build a lot and metros that don't. Past permits correlate somewhat more strongly than future ones, so a real supply effect is possible but not shown; the next section tests for one directly. Use permits to see which metros build heavily, not to predict when rents will turn (see `notebooks/02_permits_lag.ipynb`).
+
+## Finding: no clear supply effect within metros
+
+`notebooks/03_supply_within_metro.ipynb` compares each metro with itself: does rent growth slow after permits rise above the metro's own 5-year average? It uses metro and month fixed effects, controls for job growth, and covers rents from June 2022 to November 2026.
+
+- **The link between metros looks mostly structural.** Metros that build a lot differ from those that don't in lasting ways. The rank correlation of about -0.6 should not be read as new supply slowing rents.
+- **No significant supply effect within metros** at lags of 12, 18, 24 or 30 months. The most negative estimate is at 18 months: -0.4 points of rent growth when permits are double the metro's normal (95% range -0.9 to +0.1, p = 0.10). About half of metros have a negative correlation, as expected if there were no link.
+- **Developers seem to respond to rising rents.** In a placebo test, permits issued 12 and 24 months *after* the rent figure are positively linked to it (about +1.2 and +1.1 points, using all available months back to December 2017), while past permits are near zero. When past and future permits are tested on the same months, only the 12-month result stays clear.
+- **Job growth is the stronger signal within metros.** One extra point of job growth goes with about 0.8 points more rent growth in the same month (p < 0.001). This is a correlation, not proof that jobs drive rents.
+
+Limitations:
+
+- **This does not show that supply has no effect.** If developers build where rents are strong, that can hide a real slowing effect.
+- **The test is short:** about 4.5 years of rents, covering one boom and bust, because permits start in 2015 and the baseline needs 5 years.
+- **Month effects remove anything that hit every metro at once,** including a nationwide slowdown from the building wave.
+- **Permits aren't completed buildings.** Some are never built, and construction times vary.
+- **Job growth was not given a placebo or lag test,** so it has had less scrutiny than supply.
+
+Permits and jobs data from before 2015, or completions by metro, would allow a stronger test.
 
 ## Joining the sources
 
