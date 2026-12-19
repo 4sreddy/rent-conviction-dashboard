@@ -1,6 +1,6 @@
 # Data notes
 
-Files in `data/` are not committed to git. Use the steps below to recreate them.
+Files in `data/` are not committed to git. Use the steps below to recreate them. Files in `reference/` are committed.
 
 ## FRED macro series
 
@@ -36,9 +36,36 @@ Quirks:
 - **`state` is blank for the United States row.**
 - **`yoy_pct` is blank for each metro's first 12 months** (all of 2015), because there is no earlier year to compare with.
 
-## Joining the two
+## BLS metro employment
 
-FRED dates are month start and Zillow dates are month end, so joining on `date` matches nothing. Join on month instead:
+Total nonfarm jobs by metro, from the BLS State and Metro Area Employment survey. All 50 metros use seasonally adjusted series.
+
+- **Get it:** put `BLS_API_KEY` in `.env` ([request a free key](https://data.bls.gov/registrationEngine/)), then run `uv run python bls_pull.py`. It needs `data/zori_long.csv`, so run `zillow_pull.py` first.
+- **Output:** `data/bls_jobs_long.csv`, one row per metro per month from January 2015.
+- **Units:** `jobs_thousands` is in thousands (`4389.4` means 4,389,400 jobs). `yoy_pct` is a percentage.
+- **Dates:** month start, like FRED.
+- **Crosswalk:** `reference/metro_crosswalk.csv` maps Zillow metro names to the CBSA codes BLS uses. The script builds it only if it is missing, so manual fixes are kept.
+
+Quirks:
+
+- **The latest month is preliminary.** BLS revises it later, so don't read much into small differences in recent growth. The CSV does not mark preliminary values.
+- **Metro boundaries changed in 2023.** The crosswalk and BLS use the July 2023 definitions. Compared with the 2020 definitions, 16 of our 50 metros gained or lost counties. For example, New Orleans lost St. Tammany Parish, and Cleveland gained Ashtabula County and a new code (17460 became 17410). We have not confirmed which definitions Zillow uses, so rent and jobs may cover slightly different areas.
+- **`yoy_pct` is blank for each metro's first 12 months**, as with ZORI.
+
+## Finding: job growth and rent growth don't line up
+
+As of November 2026 (preliminary jobs data), comparing YoY growth across the 50 metros:
+
+- **Five of the top 10 metros for job growth are in the bottom 10 for rent growth:** Austin, Dallas, Las Vegas, Orlando and Salt Lake City.
+- **Two are in the top 10 for both:** San Jose and Birmingham.
+- **Buffalo is the reverse:** bottom 10 for jobs (-0.3%), top 10 for rent (+4.9%).
+- **Overall, the link is weak and slightly negative** (rank correlation about -0.3).
+
+This is one month of data and doesn't show why. New housing supply is one possible explanation to test, but none of these sources measure it.
+
+## Joining the sources
+
+FRED and BLS dates are month start and Zillow dates are month end, so joining Zillow to either on `date` matches nothing. Join on month instead (for BLS, join on `metro` and `month`):
 
 ```python
 fred["month"] = pd.to_datetime(fred["date"]).dt.to_period("M")
