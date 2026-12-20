@@ -1,6 +1,6 @@
 # Rent Conviction Dashboard
 
-This project asks what drives rent growth in the 50 largest US metros. It combines monthly rents, jobs, building permits and national economic data into one table, then tests whether job growth or new apartment supply helps explain where rents rise faster or slower. So far it contains the data pipeline and the analysis notebooks; the dashboard itself isn't built yet.
+This project asks what drives rent growth in the 50 largest US metros. It combines monthly rents, jobs, building permits and national economic data into one table, then tests whether job growth or new apartment supply helps explain where rents rise faster or slower. A Streamlit dashboard shows the results, including 12-month rent growth forecasts for each metro.
 
 ## Data sources
 
@@ -13,9 +13,29 @@ This project asks what drives rent growth in the 50 largest US metros. It combin
 
 See [DATA_NOTES.md](DATA_NOTES.md) for column definitions, data quirks and limitations.
 
+## Run the dashboard
+
+You need [uv](https://docs.astral.sh/uv/). The dashboard reads the files in `app_data/`, which are committed to git, so it needs no API keys or data downloads.
+
+```bash
+uv run streamlit run app.py
+```
+
+It opens at http://localhost:8501. Press Ctrl+C in the terminal to stop it.
+
+## Deploy to Streamlit Community Cloud
+
+1. Push the repo to GitHub.
+2. At [share.streamlit.io](https://share.streamlit.io), create an app from the repo and set the main file path to `deploy/streamlit_app.py`.
+3. Under **Advanced settings**, choose Python 3.12. No secrets are needed.
+
+`deploy/streamlit_app.py` only runs `app.py`. It exists because Community Cloud picks `uv.lock` over `requirements.txt` in the same folder, which would also install the notebook libraries. If you upgrade Streamlit, pandas or Altair, update `deploy/requirements.txt` to match `uv.lock`.
+
 ## Run the pipeline
 
-You need [uv](https://docs.astral.sh/uv/) and two free API keys, from [FRED](https://fred.stlouisfed.org/docs/api/api_key.html) and [BLS](https://data.bls.gov/registrationEngine/).
+You only need this to update the data.
+
+You need two free API keys, from [FRED](https://fred.stlouisfed.org/docs/api/api_key.html) and [BLS](https://data.bls.gov/registrationEngine/).
 
 1. Create a `.env` file in the project root:
 
@@ -34,9 +54,10 @@ You need [uv](https://docs.astral.sh/uv/) and two free API keys, from [FRED](htt
    uv run python bls_pull.py
    uv run python permits_pull.py
    uv run python build_panel.py
+   uv run python build_app_data.py
    ```
 
-The result is `data/panel.csv`, with one row per metro per month. The notebooks in `notebooks/` use it. Files in `data/` are not committed to git.
+`build_panel.py` creates `data/panel.csv`, with one row per metro per month, which the notebooks in `notebooks/` use. `build_app_data.py` then creates the small files in `app_data/` for the dashboard. Restart the dashboard to see new data, and commit `app_data/` so a deployed copy gets it too. Files in `data/` are not committed.
 
 ## Key findings so far
 
@@ -47,3 +68,9 @@ Based on data through November 2026. These are correlations, not proof of cause 
 - **Reverse causality: permits seem to follow rents.** As a placebo test, we checked whether rent growth is linked to permits issued 12 and 24 months *later*, which can't have added supply yet. It is, strongly and positively: rent growth is about 1.2 points higher when later permits are double the metro's normal. The likely reason is that developers build where rents are already rising, which makes any effect of supply on rents harder to isolate.
 
 The full tests are in [`02_permits_lag.ipynb`](notebooks/02_permits_lag.ipynb) and [`03_supply_within_metro.ipynb`](notebooks/03_supply_within_metro.ipynb).
+
+## Data attribution
+
+Rent data is from [Zillow](https://www.zillow.com/research/data/) (Zillow Observed Rent Index, ZORI). Jobs data is from the [U.S. Bureau of Labor Statistics](https://www.bls.gov/sae/), and building permits are from the [U.S. Census Bureau](https://www.census.gov/construction/bps/). The Treasury yield, unemployment rate and CPI come from [FRED](https://fred.stlouisfed.org/), Federal Reserve Bank of St. Louis. Growth rates, forecasts and labels are this project's own calculations.
+
+This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.

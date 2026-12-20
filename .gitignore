@@ -1,2 +1,4 @@
 .env
 data/
+.agents/
+.claude/skills/developing-with-streamlit

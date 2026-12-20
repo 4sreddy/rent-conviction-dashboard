@@ -1,0 +1,5 @@
+# For Streamlit Community Cloud only. Versions match uv.lock for Python 3.12.
+# Keep this file next to streamlit_app.py: in the repo root, Streamlit would use uv.lock instead.
+altair==6.4.0
+pandas==3.1.2
+streamlit==1.68.0

@@ -1,0 +1,10 @@
+{
+  "as_of": "2026-11",
+  "permits_as_of": "2026-10",
+  "forecast_for": "2027-11",
+  "us_rent_yoy_pct": 3.143,
+  "rank_correlation_with_rent_growth": {
+    "jobs_yoy_pct": -0.3,
+    "permits_per_1000_jobs_lag24": -0.58
+  }
+}
